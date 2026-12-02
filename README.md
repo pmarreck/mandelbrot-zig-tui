@@ -50,7 +50,7 @@ Requires [Nix](https://nixos.org/download.html) with flakes enabled.
 # Run directly
 nix develop -c zig build run
 
-# Run the full test suite (Zig unit tests + CLI integration tests)
+# Run the full local suite (unit, runner, CLI, and PTY integration tests)
 ./test
 
 # Run benchmarks (ReleaseFast, three scenarios with regression detection)
@@ -145,7 +145,18 @@ Other interesting zoom targets to try:
 
 ## Testing
 
-Three layers, all wired into `nix flake check` so CI exercises the full stack:
+`./test` prepares ReleaseSafe executables with `nix build .#test-suite`, then
+executes every suite on each invocation, even when the build is cached. It passes
+the prepared executable explicitly to the CLI and PTY suites, so an older
+`zig-out/bin/mandelbrot` cannot affect the result. Local execution currently
+requires Linux and runs with a read-only host filesystem and private process,
+network, and scratch namespaces through Bubblewrap. Other hosts can run the
+sandboxed `checks.<system>.full-suite` Nix check; local confinement there remains
+unqualified.
+
+The runner contract additionally checks preparation failure, suite exit status,
+paths containing spaces, and explicit CLI artifact selection. The existing
+test layers remain wired into `nix flake check`:
 
 | Layer | Runner | What it verifies |
 |-------|--------|------------------|
@@ -162,10 +173,9 @@ The integration tests are **event-driven, not poll-and-sleep** — there are no 
 Result: the full integration suite runs in ~2.7 seconds on a release build, and there's no flake-by-design from arbitrary sleep durations on slow CI.
 
 ```bash
-zig build test                              # unit
-bash tests/cli/test_cli.bash                # CLI smoke
-bash tests/integration/test_tmux.bash       # PTY integration
-nix flake check                             # all of the above + build, sandboxed & reproducible
+./test                                     # complete local run against current Nix artifacts
+bash tests/cli/test_cli.bash /path/to/mandelbrot  # focused CLI check, explicit prepared binary
+nix flake check                            # sandboxed checks, potentially cached
 ```
 
 ## Architecture

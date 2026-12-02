@@ -17,7 +17,42 @@
         zig = zig-overlay.packages.${system}."0.16.0";
         pname = "mandelbrot";
         version = "0.1.0";
+        testArtifacts = pkgs.stdenv.mkDerivation {
+          pname = "${pname}-test-artifacts";
+          inherit version;
+          src = ./.;
+          nativeBuildInputs = [ zig ];
+          dontConfigure = true;
+          dontFixup = true;
+          buildPhase = ''
+            export ZIG_GLOBAL_CACHE_DIR=$TMPDIR/zig-cache
+            ${pkgs.lib.optionalString pkgs.stdenv.isDarwin "unset NIX_CFLAGS_COMPILE NIX_LDFLAGS"}
+            zig_jobs=()
+            if [ "''${NIX_BUILD_CORES:-0}" -gt 0 ]; then
+              zig_jobs=(-j"$NIX_BUILD_CORES")
+            fi
+            zig build "''${zig_jobs[@]}" -Doptimize=ReleaseSafe -Dinstall-tests=true --prefix $out
+          '';
+          dontInstall = true;
+        };
+        testTools = with pkgs; [ bash coreutils gnugrep gawk tmux procps ];
+        testSuite = pkgs.writeShellScriptBin "test-suite" ''
+          export PATH=${pkgs.lib.makeBinPath testTools}
+          ${if pkgs.stdenv.isLinux then ''
+            exec ${pkgs.bubblewrap}/bin/bwrap --die-with-parent --unshare-all \
+              --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run \
+              --dir /tmp/home --dir /tmp/work --chdir /tmp/work \
+              --clearenv --setenv PATH "$PATH" --setenv HOME /tmp/home \
+              --setenv TMPDIR /tmp --setenv TERM xterm-256color \
+              ${pkgs.bash}/bin/bash ${./.}/tests/run-suites.bash ${testArtifacts}
+          '' else ''
+            echo 'Local test confinement is not yet qualified on this platform; use the Nix full-suite check.' >&2
+            exit 1
+          ''}
+        '';
       in {
+        packages.test-artifacts = testArtifacts;
+        packages.test-suite = testSuite;
         packages.default = pkgs.stdenv.mkDerivation {
           inherit pname version;
           src = ./.;
@@ -33,6 +68,14 @@
         };
 
         checks = {
+          full-suite = pkgs.runCommand "${pname}-full-suite" {
+            nativeBuildInputs = testTools;
+          } ''
+            export HOME=$TMPDIR
+            export TERM=xterm-256color
+            bash ${./.}/tests/run-suites.bash ${testArtifacts}
+            touch $out
+          '';
           build = self.packages.${system}.default;
           test = pkgs.stdenv.mkDerivation {
             pname = "${pname}-test";

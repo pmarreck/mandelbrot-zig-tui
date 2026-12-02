@@ -306,6 +306,23 @@ pub fn build(b: *std.Build) void {
     const run_mandelbrot_dd_tests = b.addRunArtifact(mandelbrot_dd_tests);
     test_step.dependOn(&run_mandelbrot_dd_tests.step);
 
+    // Install the same unit executables used by the build graph, so the local
+    // entry point can execute fresh tests even when Nix preparation is cached.
+    if (b.option(bool, "install-tests", "Install standalone unit tests") orelse false) {
+        const suites = [_]*std.Build.Step.Compile{
+            unit_tests, core_tests, viewport_tests, coloring_tests,
+            input_tests, renderer_tests, app_tests, cache_tests,
+            parallel_tests, animation_tests, dd_tests, mandelbrot_dd_tests,
+        };
+        for (suites, 0..) |suite, index| {
+            const install = b.addInstallArtifact(suite, .{
+                .dest_dir = .{ .override = .{ .custom = "libexec/unit" } },
+                .dest_sub_path = b.fmt("suite-{d}", .{index}),
+            });
+            b.getInstallStep().dependOn(&install.step);
+        }
+    }
+
     // Benchmarks (always ReleaseFast, per CLAUDE.md rule that benchmarks
     // must never run in Debug mode).
     const bench_exe = b.addExecutable(.{

@@ -18,11 +18,11 @@ fail() {
 	[ -n "${2:-}" ] && echo "        $2"
 }
 
-BINARY="${MANDELBROT_BIN:-./zig-out/bin/mandelbrot}"
+BINARY="${1:-${MANDELBROT_BIN:-}}"
 
 if [ ! -x "$BINARY" ]; then
-	echo "Binary not found at $BINARY — building..."
-	nix develop -c zig build -Doptimize=Debug
+	echo "Supply the prepared executable as the first argument or MANDELBROT_BIN." >&2
+	exit 1
 fi
 
 echo "=== CLI Tests ==="
