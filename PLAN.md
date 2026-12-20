@@ -22,7 +22,7 @@ See [intent](INTENT.md), [completed work](docs/PLAN_LOG.md), and [follow-up cont
 - [ ] Qualify the five supported OS/architecture build targets through Nix.
 - [ ] Verify and implement advertised `--no-color`, `--no-ansi`, and `--simple` behavior.
 - [ ] Migrate the legacy build entry point to required Nix builds and update its documentation.
-- [ ] Replace the retired Garnix badge through the Mechatron CI workflow.
+- [x] Replace the retired Garnix badge through the Mechatron CI workflow. (done: 2026-12-20T11:07:12.352170297-05:00, id: 01a2943504e77015bd93ed6385e2e37e, commit: 30b6283, impact: 1, exposure: 10, upfront: 2, carrying: 1)
 
 ## Explicitly deferred
 
@@ -36,4 +36,4 @@ See [intent](INTENT.md), [completed work](docs/PLAN_LOG.md), and [follow-up cont
 
 ## Interactive README
 
-- [ ] Build and verify the interactive README with the native renderer in WebAssembly, then publish it on Pages and link it from GitHub. (impact: 5, exposure: 10, upfront: 6, carrying: 2, id: 01a293cac0bc7386bdd4261eb8997816)
+- [x] Build and verify the interactive README with the native renderer in WebAssembly, then publish it on Pages and link it from GitHub. (impact: 5, exposure: 10, upfront: 6, carrying: 2, id: 01a293cac0bc7386bdd4261eb8997816, done: 2026-12-20T11:12:57.043869495-05:00, commit: 30b6283)

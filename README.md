@@ -2,7 +2,9 @@
 
 Zoom into a spiral, pan along its edge, and fly back out in your terminal. Use the mouse or keyboard to explore in true-color blocks, ASCII, or kitty graphics. The native Zig kernel averaged 0.58 ms per 200×60 grid at 1× on an Apple M4 Max. Start in Seahorse Valley at 1,000×.
 
-![A blue spiral fringed with turquoise and gold curls into Seahorse Valley in a 150-column terminal.](assets/seahorse.png)
+[![A blue spiral fringed with turquoise and gold curls into Seahorse Valley in a 150-column terminal.](assets/seahorse.png)](https://pmarreck.github.io/mandelbrot-zig-tui/README.html)
+
+**[Explore in your browser](https://pmarreck.github.io/mandelbrot-zig-tui/README.html)** or open the same view in your terminal after [building locally](#run-locally).
 
 ```sh
 ./result/bin/mandelbrot --blocks --center-re -0.7435 --center-im 0.1314 --zoom 1000 --max-iter 512
@@ -44,3 +46,4 @@ Run `./test` on Linux for Nix-built Zig, runner, CLI, PTY and browser-renderer p
 [Renderer and controls](web/README.md) · [Design notes](docs/superpowers/specs) · [MIT license](LICENSE)
 
 [![CI](https://github.com/pmarreck/mandelbrot-zig-tui/actions/workflows/ci.yml/badge.svg)](https://github.com/pmarreck/mandelbrot-zig-tui/actions/workflows/ci.yml)
+[![Mechatron Prime CI](https://img.shields.io/endpoint?url=https%3A%2F%2Fthelio-nixos.tail66c90.ts.net%2Fbadges%2Fmandelbrot-zig-tui.json&style=for-the-badge)](https://thelio-nixos.tail66c90.ts.net/mechatron-prime/)

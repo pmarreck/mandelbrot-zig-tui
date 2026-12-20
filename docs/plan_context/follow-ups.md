@@ -18,7 +18,7 @@ The `--no-color`, `--no-ansi`, and `--simple` switches appear in help but need b
 
 Braille and sextant modes remain explicitly deferred. Braille needs comparison with blocks; sextants do not align with the 2× cache pyramid. Localization remains a planned direction requiring the canonical i18n workflow. Cross-platform work retains the five-target goal, using current hyphenated command conventions when implemented.
 
-The legacy `build` script still allows direct compilation and README instructions describe that path. A scoped Nix-only build migration remains outstanding. The README's retired Garnix badge also needs replacement under the Mechatron CI workflow.
+The README uses Nix throughout. The legacy `build` script still allows direct compilation, so its migration remains open. Mechatron Prime verified the Linux package and full suite at `30b6283`.
 
 ## Verification milestone
 
