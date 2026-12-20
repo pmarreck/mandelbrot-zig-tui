@@ -37,3 +37,4 @@ See [intent](INTENT.md), [completed work](docs/PLAN_LOG.md), and [follow-up cont
 ## Interactive README
 
 - [x] Build and verify the interactive README with the native renderer in WebAssembly, then publish it on Pages and link it from GitHub. (impact: 5, exposure: 10, upfront: 6, carrying: 2, id: 01a293cac0bc7386bdd4261eb8997816, done: 2026-12-20T11:12:57.043869495-05:00, commit: 30b6283)
+- [ ] Move both browser entry points to Elm. Match pointer wheel zoom to the TUI, retain glyphs across jumps and verify custom views, fallback and the deployed page. (impact: 5, exposure: 10, upfront: 7, carrying: 3, id: 01a295048738796b8dcbce3cecdc7c5a)

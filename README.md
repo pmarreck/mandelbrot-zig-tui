@@ -1,4 +1,4 @@
-# Mandelbrot
+# Mandelbrot-TUI
 
 Zoom into a spiral, pan along its edge, and fly back out in your terminal. Use the mouse or keyboard to explore in true-color blocks, ASCII, or kitty graphics. The native Zig kernel averaged 0.58 ms per 200×60 grid at 1× on an Apple M4 Max. Start in Seahorse Valley at 1,000×.
 
@@ -19,7 +19,7 @@ nix build
 ./result/bin/mandelbrot
 ```
 
-Click to center and zoom in, right-click to zoom out, or drag to pan. Use the arrow keys to pan and `+` or `-` to zoom. Press `g` to cycle graphics, `i` for view coordinates, `[` or `]` to change the iteration limit, `?` for help, and `q` to quit.
+Scroll over the fractal to zoom in or out around the cell under your pointer. Click to center and zoom in, right-click to zoom out, or drag to pan. Use the arrow keys to pan and `+` or `-` to zoom. Press `g` to cycle graphics, `i` for view coordinates, `[` or `]` to change the iteration limit, `?` for help, and `q` to quit.
 
 ## Record a zoom
 

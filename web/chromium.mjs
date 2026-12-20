@@ -39,8 +39,13 @@ export async function chromium(run) {
 		const call = (m,p) => send(m,p,sessionId)
 		await call('Page.enable')
 		await call('Runtime.enable')
-		events.set('Runtime.exceptionThrown', p=>console.error(p.exceptionDetails.exception?.description))
+		const errors = []
+		events.set('Runtime.exceptionThrown', ({exceptionDetails:e})=>errors.push(e.exception?.description || e.text))
+		events.set('Runtime.consoleAPICalled', ({type,args})=>{
+			if (type==='error' || type==='assert') errors.push(args.map(a=>a.value || a.description).join(' '))
+		})
 		const js = async expression => {
+			if (errors.length) throw Error(errors.join('\n'))
 			const r = await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true})
 			if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text)
 			return r.result.value
@@ -55,6 +60,7 @@ export async function chromium(run) {
 		}
 		const capture = async path => writeFileSync(path,Buffer.from((await call('Page.captureScreenshot')).data,'base64'))
 		await run({call,js,size,navigate,capture})
+		if (errors.length) throw Error(errors.join('\n'))
 	} finally {
 		await send('Browser.close')
 	}

@@ -18,6 +18,7 @@
         pname = "mandelbrot";
         version = "0.1.0";
         browser = import ./web/site.nix { inherit pkgs zig self; };
+        elmCheck = import ./web/elm/checks.nix { inherit pkgs; };
         testArtifacts = pkgs.stdenv.mkDerivation {
           pname = "${pname}-test-artifacts";
           inherit version;
@@ -38,6 +39,7 @@
         };
         testTools = with pkgs; [ bash coreutils gnugrep gawk tmux procps nodejs ];
         testSuite = pkgs.writeShellScriptBin "test-suite" ''
+          test -f ${elmCheck} || exit 1
           export PATH=${pkgs.lib.makeBinPath testTools}
           ${if pkgs.stdenv.isLinux then ''
             exec ${pkgs.bubblewrap}/bin/bwrap --die-with-parent --unshare-all \
@@ -72,9 +74,11 @@
         };
 
         checks = {
+          elm = elmCheck;
           full-suite = pkgs.runCommand "${pname}-full-suite" {
             nativeBuildInputs = testTools;
           } ''
+            test -f ${elmCheck}
             export HOME=$TMPDIR
             export TERM=xterm-256color
             bash ${./.}/tests/run-suites.bash ${testArtifacts} ${browser.pages}

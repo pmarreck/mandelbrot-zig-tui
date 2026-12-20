@@ -1,5 +1,6 @@
 { pkgs, zig, self }:
 let
+  frontend = import ./elm { inherit pkgs; };
   wasm = pkgs.runCommand "mandelbrot-wasm" { nativeBuildInputs = [ zig ]; } ''
     export ZIG_GLOBAL_CACHE_DIR=$TMPDIR/cache
     mkdir -p "$out"
@@ -31,6 +32,6 @@ let
   } ''
     mkdir "$out"
     cd ${../.}
-    node web/generate.mjs "$out" ${wasm}/renderer.wasm ${runtime} ${vtLicense} '${revision}' '${self.rev or ""}'
+    node web/generate.mjs "$out" ${wasm}/renderer.wasm ${runtime} ${vtLicense} '${revision}' '${self.rev or ""}' ${frontend}
   '';
 in { inherit wasm pages runtime; }

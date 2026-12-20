@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 
-const [out, wasm, runtime, vtLicense, revision, commit] = process.argv.slice(2)
+const [out, wasm, runtime, vtLicense, revision, commit, frontend] = process.argv.slice(2)
 const read = path => fs.readFileSync(path,'utf8')
 const base64 = path => fs.readFileSync(path).toString('base64')
 const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -18,7 +18,7 @@ const guide = execFileSync('pandoc',['-f','gfm','-t','html5','--no-highlight'],{
 }).replaceAll('href="assets/','href="'+repo+'/blob/yolo/assets/')
 	.replace(/href="(benchmarks|docs)\//g,'href="'+repo+'/blob/yolo/$1/')
 const licenses = [['Mandelbrot','LICENSE'],['Zig',runtime+'/zig-license'],
-	['ghostty-web',runtime+'/LICENSE'],['Ghostty',vtLicense]]
+	['ghostty-web',runtime+'/LICENSE'],['Ghostty',vtLicense],['Elm packages',frontend+'/elm-LICENSE']]
 const parts = {
 	URL:url, REPO:repo, ALT:escape(alt), DESC:escape(intro),
 	META:JSON.stringify({schema:1,kind:'guide',language:'en',revision,commit,
@@ -29,7 +29,8 @@ const parts = {
 	WASM:base64(wasm), WORKER:read('web/worker.js'), TERMINAL:read('web/terminal.js'),
 	GHOSTTY:read(runtime+'/dist/ghostty-web.umd.cjs'), APP:read('web/explorer.js'),
 	LICENSE:escape(licenses.map(([name,path])=>name+'\n'+read(path)).join('\n')),
-	PLACES:read('web/places.html').replaceAll('</span><small>', '</span> <small>')
+
+	ELM:read(frontend+'/elm.min.js')
 }
 // @big_o {"function":"generate.assemble","id":"assemble_page","n":"output bytes","work":"bytes written","model":"O(n)"}
 function assemble(template,values) {
