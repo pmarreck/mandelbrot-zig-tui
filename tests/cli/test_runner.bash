@@ -82,10 +82,14 @@ printf '%s\n' "${0##*/}" >> "$CASE_DIR/dispatch"
 if [[ "${0##*/}" == "$FAIL_NAME" ]]; then exit 7; fi
 SH
 done
-expected=$'suite-0\ntest_runner.bash\ntest_cli.bash\ntest_tmux.bash'
-for fail_name in none suite-0 test_runner.bash test_cli.bash test_tmux.bash; do
+write_script "$case_dir/node" <<'SH'
+printf '%s\n' "${1##*/}" >> "$CASE_DIR/dispatch"
+if [[ "${1##*/}" == "$FAIL_NAME" ]]; then exit 7; fi
+SH
+expected=$'suite-0\ntest_runner.bash\ntest_cli.bash\ntest_tmux.bash\npages.mjs'
+for fail_name in none suite-0 test_runner.bash test_cli.bash test_tmux.bash pages.mjs; do
 	: > "$case_dir/dispatch"
-	output=$(CASE_DIR="$case_dir" FAIL_NAME="$fail_name" bash "$case_dir/tests/run-suites.bash" "$case_dir/artifacts" 2>&1)
+	output=$(CASE_DIR="$case_dir" FAIL_NAME="$fail_name" PATH="$case_dir:$PATH" bash "$case_dir/tests/run-suites.bash" "$case_dir/artifacts" pages 2>&1)
 	rc=$?
 	expected_status=1
 	if [[ "$fail_name" == none ]]; then expected_status=0; fi

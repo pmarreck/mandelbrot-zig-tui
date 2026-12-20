@@ -26,8 +26,9 @@ pub const F64_STEP_THRESHOLD: f128 = 2.0e-15;
 
 /// Test-only dispatch counters. Incremented once per call to computeRowStride,
 /// computeRegionDirect, and offsetWorker — not once per pixel.
-var g_f64_dispatch = std.atomic.Value(u64).init(0);
-var g_dd_dispatch = std.atomic.Value(u64).init(0);
+// Freestanding wasm32 supports word-sized atomics without shared memory.
+var g_f64_dispatch = std.atomic.Value(usize).init(0);
+var g_dd_dispatch = std.atomic.Value(usize).init(0);
 
 pub fn resetDispatchCounters() void {
 	g_f64_dispatch.store(0, .release);
@@ -335,7 +336,7 @@ fn doublingWorker(args: DoublingWorkerArgs) void {
 /// via `child.inheritFromParent(parent)`. Each spawned thread handles a row
 /// stride and fills the new (non-inherited) samples for those rows.
 /// If generation is non-null, threads check it per-row for cancellation.
-/// Sets child.complete = true only if computation was not cancelled.
+/// Sets child.complete = true only if computation was not canceled.
 pub fn computeDoubling(
 	parent: *const cache_mod.CacheLevel,
 	child: *cache_mod.CacheLevel,
@@ -366,7 +367,7 @@ pub fn computeDoubling(
 		threads[j].join();
 	}
 
-	// Check if computation completed (wasn't cancelled)
+	// Check if computation completed (wasn't canceled)
 	if (generation) |g| {
 		child.complete = (g.load(.acquire) == expected_gen);
 	} else {

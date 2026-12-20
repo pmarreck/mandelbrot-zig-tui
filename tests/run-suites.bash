@@ -24,5 +24,6 @@ echo '=== CLI tests ==='
 run bash "$root/tests/cli/test_cli.bash" "$artifacts/bin/mandelbrot"
 echo '=== PTY integration tests ==='
 run bash "$root/tests/integration/test_tmux.bash" "$artifacts/bin/mandelbrot"
+run node "$root/tests/pages.mjs" "$artifacts/bin/mandelbrot" "$2"
 printf 'Failed suites: %s\n' "$errors"
 exit "$errors"

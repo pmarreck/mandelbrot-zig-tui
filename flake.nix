@@ -17,6 +17,7 @@
         zig = zig-overlay.packages.${system}."0.16.0";
         pname = "mandelbrot";
         version = "0.1.0";
+        browser = import ./web/site.nix { inherit pkgs zig self; };
         testArtifacts = pkgs.stdenv.mkDerivation {
           pname = "${pname}-test-artifacts";
           inherit version;
@@ -35,7 +36,7 @@
           '';
           dontInstall = true;
         };
-        testTools = with pkgs; [ bash coreutils gnugrep gawk tmux procps ];
+        testTools = with pkgs; [ bash coreutils gnugrep gawk tmux procps nodejs ];
         testSuite = pkgs.writeShellScriptBin "test-suite" ''
           export PATH=${pkgs.lib.makeBinPath testTools}
           ${if pkgs.stdenv.isLinux then ''
@@ -44,13 +45,16 @@
               --dir /tmp/home --dir /tmp/work --chdir /tmp/work \
               --clearenv --setenv PATH "$PATH" --setenv HOME /tmp/home \
               --setenv TMPDIR /tmp --setenv TERM xterm-256color \
-              ${pkgs.bash}/bin/bash ${./.}/tests/run-suites.bash ${testArtifacts}
+              ${pkgs.bash}/bin/bash ${./.}/tests/run-suites.bash ${testArtifacts} ${browser.pages}
           '' else ''
             echo 'Local test confinement is not yet qualified on this platform; use the Nix full-suite check.' >&2
             exit 1
           ''}
         '';
       in {
+        packages.renderer-wasm = browser.wasm;
+        packages.pages = browser.pages;
+        packages.ghostty-web = browser.runtime;
         packages.test-artifacts = testArtifacts;
         packages.test-suite = testSuite;
         packages.default = pkgs.stdenv.mkDerivation {
@@ -73,7 +77,7 @@
           } ''
             export HOME=$TMPDIR
             export TERM=xterm-256color
-            bash ${./.}/tests/run-suites.bash ${testArtifacts}
+            bash ${./.}/tests/run-suites.bash ${testArtifacts} ${browser.pages}
             touch $out
           '';
           build = self.packages.${system}.default;
@@ -122,7 +126,7 @@
             pname = "${pname}-tmux-test";
             inherit version;
             src = ./.;
-            nativeBuildInputs = [ zig pkgs.bash pkgs.tmux pkgs.gnugrep pkgs.gawk pkgs.coreutils ];
+            nativeBuildInputs = [ zig pkgs.bash pkgs.tmux pkgs.gnugrep pkgs.gawk pkgs.coreutils pkgs.procps ];
             dontConfigure = true;
             dontFixup = true;
             buildPhase = ''

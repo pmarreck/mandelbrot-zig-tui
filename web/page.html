@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandelbrot · Terminal explorer</title>
+<meta name="description" content="@@DESC@@">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="canonical" href="@@URL@@README.html">
+<meta property="og:title" content="Mandelbrot · Terminal explorer">
+<meta property="og:type" content="website">
+<meta property="og:url" content="@@URL@@README.html">
+<meta property="og:description" content="@@DESC@@">
+<meta property="og:image" content="@@URL@@seahorse.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="@@ALT@@">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mandelbrot · Terminal explorer">
+<meta name="twitter:description" content="@@DESC@@">
+<meta name="twitter:image" content="@@URL@@seahorse.png">
+<meta name="twitter:image:alt" content="@@ALT@@">
+<script type="application/json" id="frontmatter">@@META@@</script>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="brand"><img width="32" height="32" src="@@ICON@@" alt=""> Mandelbrot</div>
+<nav><a href="#native">Run locally</a><a href="@@REPO@@">GitHub ↗</a></nav></header>
+<main>
+<div class="heading"><h1>Explore the <em>edge.</em></h1>
+<p id="hint">Use the command below to open this spiral locally. Enable JavaScript and WebAssembly to explore here.</p></div>
+<div id="demo">
+<section class="display" aria-label="Fractal explorer">
+<div class="bar"><span class="signal" id="status">Native preview</span> <span id="scale">1,000×</span></div>
+<div class="screen">
+<picture><source srcset="@@IMAGE@@"><img id="preview" alt="@@ALT@@" src="seahorse.png"></picture>
+<canvas id="view" width="1200" height="608" hidden tabindex="0" role="application" aria-label="Mandelbrot terminal" aria-describedby="hint keys"></canvas>
+</div>
+<div class="bar bottom"><output id="position" aria-live="polite">−0.7435 + 0.1314i</output><span id="grid"></span></div>
+</section>
+<aside hidden id="controls" aria-label="Explorer controls">
+<h2>Jump to</h2>
+<div class="places">@@PLACES@@</div>
+<div class="buttons">
+<button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
+<button id="reset">↺ Reset</button></div>
+<div class="switch"><button data-mode="blocks">Blocks</button><button data-mode="density">ASCII</button></div>
+</aside>
+</div>
+<p id="keys" hidden>Focus the terminal and press <kbd>G</kbd> to switch glyphs or <kbd>R</kbd> to reset. Select a jump point to bookmark it.</p>
+<div class="command"><div class="row"><h2>Open this view locally</h2><button hidden id="copy">Copy command</button></div>
+<pre><code id="command">@@COMMAND@@</code></pre></div>
+<article id="native">
+<h2>In your terminal</h2>
+@@GUIDE@@
+<details><summary>How the browser view works</summary>
+<p>The browser runs the Zig escape-time and ANSI rendering code in a WebAssembly worker. Ghostty reads the terminal cells. The page draws their block quadrants or ASCII characters and handles navigation. The browser uses a 150 × 38 grid, up to 1,024 iterations and a maximum zoom of 10⁹×. Native mode adds deeper precision, background caching and kitty graphics.</p>
+<p>Everything runs on your device. This terminal accepts navigation keys only. It has no command shell, filesystem, account or saved preferences. Reload to start at the current jump point.</p></details>
+<details><summary>Source and licenses</summary><p><a href="@@REPO@@/tree/yolo/web">Browser adapter</a> · <a href="https://github.com/coder/ghostty-web">ghostty-web 0.4.0</a></p><pre>@@LICENSE@@</pre></details>
+</article>
+</main>
+<footer><span>@@REV@@</span><a href="#demo">Back to explorer ↑</a></footer>
+<script id="renderer" type="application/wasm">@@WASM@@</script>
+<script id="worker" type="text/plain">@@WORKER@@</script>
+<script>@@GHOSTTY@@</script>
+<script>@@TERMINAL@@</script>
+<script>@@APP@@</script>
+</body>
+</html>

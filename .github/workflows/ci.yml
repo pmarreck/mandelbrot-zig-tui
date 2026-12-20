@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/magic-nix-cache-action@main
       # `nix flake check` exercises every check declared in flake.nix:
@@ -18,7 +20,32 @@ jobs:
       #   - test        (zig build test — unit tests)
       #   - cli-test    (tests/cli/test_cli.bash)
       #   - tmux-test   (tests/integration/test_tmux.bash, PTY-driven)
-      # tmux is pulled in as a nativeBuildInput only for the tmux-test
-      # derivation, so it doesn't bloat the dev shell or other checks.
+      #   - full-suite  (prepared binaries, runner, CLI, PTY and Wasm parity)
       - name: nix flake check
         run: nix flake check --print-build-logs
+      - name: Prepare the tested Pages artifact
+        if: github.event_name == 'push'
+        run: |
+          nix build .#pages -o result-pages
+          grep -Fq "\"commit\":\"$GITHUB_SHA\"" result-pages/README.html
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push'
+        with:
+          path: result-pages/
+
+  pages:
+    if: github.event_name == 'push' && github.repository == 'pmarreck/mandelbrot-zig-tui'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

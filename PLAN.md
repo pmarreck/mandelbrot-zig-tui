@@ -33,3 +33,7 @@ See [intent](INTENT.md), [completed work](docs/PLAN_LOG.md), and [follow-up cont
 
 - [x] Fix kitty info-bar toggle scroll (`i` in high-resolution graphics mode) — 2026-06-01 05:42 EDT
 - [x] Reconcile cached zoom extraction as implemented in `src/tui/app.zig`; full-suite requalification remains in the current milestone (done 2026-12-02 EST; present at c711e89).
+
+## Interactive README
+
+- [ ] Build and verify the interactive README with the native renderer in WebAssembly, then publish it on Pages and link it from GitHub. (impact: 5, exposure: 10, upfront: 6, carrying: 2, id: 01a293cac0bc7386bdd4261eb8997816)
